@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BharatKey CampusGuard — Access Control Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card-bg: #161b22;
+      --border: #30363d;
+      --text: #c9d1d9;
+      --text-muted: #8b949e;
+      --green: #2ea043;
+      --green-bg: rgba(46, 160, 67, 0.15);
+      --red: #f85149;
+      --red-bg: rgba(248, 81, 73, 0.15);
+      --amber: #d29922;
+      --amber-bg: rgba(210, 153, 34, 0.15);
+      --blue: #58a6ff;
+      --blue-bg: rgba(88, 166, 255, 0.15);
+      --accent: #1f6feb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, sans-serif;
+      padding: 24px;
+      line-height: 1.5;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-group h1 {
+      font-size: 22px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-group p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .badge-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+    .dot.connected { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+    /* Top Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .stat-card .label {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+
+    .stat-card .value {
+      font-size: 28px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .stat-card.suspension .value { color: var(--red); }
+    .stat-card.grants .value { color: var(--green); }
+    .stat-card.denials .value { color: var(--red); }
+
+    /* Main 2-column layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 24px;
+    }
+
+    @media (max-width: 1024px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    /* Live Feed */
+    .feed-container {
+      max-height: 380px;
+      overflow-y: auto;
+      padding: 12px;
+    }
+
+    .feed-item {
+      padding: 12px 14px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      background: rgba(255,255,255,0.02);
+      border-left: 4px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      font-size: 13px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .feed-item.GRANT { border-left-color: var(--green); background: var(--green-bg); }
+    .feed-item.DENY { border-left-color: var(--red); background: var(--red-bg); }
+    .feed-item.VERIFY { border-left-color: var(--amber); background: var(--amber-bg); }
+
+    .feed-main { display: flex; flex-direction: column; gap: 4px; }
+    .feed-title { font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .feed-desc { font-size: 12px; color: var(--text-muted); }
+    .feed-time { font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+
+    .tag {
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .tag.GRANT { background: var(--green); color: #fff; }
+    .tag.DENY { background: var(--red); color: #fff; }
+    .tag.VERIFY { background: var(--amber); color: #000; }
+
+    /* Audit table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th, td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+      background: rgba(0,0,0,0.2);
+    }
+    td.mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Form Controls */
+    .form-group {
+      padding: 12px 18px;
+    }
+    .form-row {
+      margin-bottom: 12px;
+    }
+    .form-row label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    select, input, button {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #0d1117;
+      color: var(--text);
+      font-size: 13px;
+    }
+    select:focus, input:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+    button.btn-primary {
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: background 0.2s;
+    }
+    button.btn-primary:hover { background: #388bfd; }
+    button.btn-danger {
+      background: var(--red);
+      color: white;
+      border: none;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+
+    .suspension-item {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .suspension-item:last-child { border-bottom: none; }
+    .suspension-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      color: var(--red);
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="title-group">
+      <h1>🛡️ BharatKey CampusGuard</h1>
+      <p>Hardware-Anchored Policy-Driven Access Gateway | StrawHat Pirates (PES University)</p>
+    </div>
+    <div class="badge-status">
+      <span class="dot" id="wsDot"></span>
+      <span id="wsText">Connecting...</span>
+    </div>
+  </header>
+
+  <!-- Top Metrics -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="label">Total Students</div>
+      <div class="value" id="valStudents">5</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Registered Rooms</div>
+      <div class="value" id="valRooms">6</div>
+    </div>
+    <div class="stat-card suspension">
+      <div class="label">Active Suspensions</div>
+      <div class="value" id="valSuspensions">2</div>
+    </div>
+    <div class="stat-card grants">
+      <div class="label">Total Grants</div>
+      <div class="value" id="valGrants">0</div>
+    </div>
+    <div class="stat-card denials">
+      <div class="label">Total Denials</div>
+      <div class="value" id="valDenials">0</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <!-- Left Column: Live Feed & Audit Log -->
+    <div class="left-col">
+      <div class="card">
+        <div class="card-header">
+          <span>📡 Live Access Decision Feed (Real-Time)</span>
+          <span style="font-size: 12px; color: var(--text-muted);">WebSocket Stream</span>
+        </div>
+        <div class="feed-container" id="liveFeed">
+          <div style="padding: 24px; text-align: center; color: var(--text-muted); font-size: 13px;">
+            Awaiting door reader events...
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span>📜 Cryptographic Audit Log (Tamper-Evident SHA-256 Chain)</span>
+          <button style="width: auto; padding: 4px 10px; font-size: 11px;" onclick="loadAuditLog()">Refresh</button>
+        </div>
+        <div style="max-height: 300px; overflow-y: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Time (UTC)</th>
+                <th>Event</th>
+                <th>Decision</th>
+                <th>Reason</th>
+                <th>Evidence Hash</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody">
+              <tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Loading audit history...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Interactive Simulators & Suspensions -->
+    <div class="right-col">
+      <!-- Door Reader Simulator -->
+      <div class="card">
+        <div class="card-header">
+          <span>🚪 Simulate Door Reader</span>
+        </div>
+        <div class="form-group">
+          <div class="form-row">
+            <label>Student Identity</label>
+            <select id="simStudentSelect"></select>
+          </div>
+          <div class="form-row">
+            <label>Target Room</label>
+            <select id="simRoomSelect"></select>
+          </div>
+          <div class="form-row">
+            <button class="btn-primary" onclick="triggerAccessSim()">👆 Tap BharatKey & Verify</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Emergency Pass Issuer -->
+      <div class="card">
+        <div class="card-header">
+          <span>🔑 Faculty Pass Issuance (BharatKey Signed)</span>
+        </div>
+        <div class="form-group">
+          <div class="form-row">
+            <label>Approver (Faculty)</label>
+            <select id="passApproverSelect">
+              <option value="c1111111-1111-1111-1111-111111111111">Dr. Ananya Krishnan (Faculty, Labs)</option>
+              <option value="c2222222-2222-2222-2222-222222222222">Prof. Rajesh Kumar (Exam Controller)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Student</label>
+            <select id="passStudentSelect"></select>
+          </div>
+          <div class="form-row">
+            <label>Room</label>
+            <select id="passRoomSelect"></select>
+          </div>
+          <div class="form-row">
+            <button class="btn-primary" onclick="issuePass()">🖋️ Sign Pass with Approver Key</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Suspensions -->
+      <div class="card">
+        <div class="card-header">
+          <span>⛔ Active Disciplinary Suspensions</span>
+        </div>
+        <div id="suspensionsList">
+          <div style="padding: 16px; text-align: center; color: var(--text-muted); font-size: 12px;">Loading suspensions...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let ws;
+    const studentsMap = {};
+    const roomsMap = {};
+
+    async function init() {
+      await loadInitialData();
+      connectWebSocket();
+      setInterval(loadStats, 5000);
+    }
+
+    async function loadInitialData() {
+      try {
+        const [stdRes, rmRes] = await Promise.all([
+          fetch('/api/students'),
+          fetch('/api/rooms')
+        ]);
+        const students = await stdRes.json();
+        const rooms = await rmRes.json();
+
+        const sSelect = document.getElementById('simStudentSelect');
+        const psSelect = document.getElementById('passStudentSelect');
+        sSelect.innerHTML = '';
+        psSelect.innerHTML = '';
+        students.forEach(s => {
+          studentsMap[s.student_id] = s;
+          const opt = `<option value="${s.student_id}">${s.display_name} (${s.enrolment_no})</option>`;
+          sSelect.innerHTML += opt;
+          psSelect.innerHTML += opt;
+        });
+
+        const rSelect = document.getElementById('simRoomSelect');
+        const prSelect = document.getElementById('passRoomSelect');
+        rSelect.innerHTML = '';
+        prSelect.innerHTML = '';
+        rooms.forEach(r => {
+          roomsMap[r.room_id] = r;
+          const opt = `<option value="${r.room_id}">${r.code} - ${r.building}</option>`;
+          rSelect.innerHTML += opt;
+          prSelect.innerHTML += opt;
+        });
+
+        await loadStats();
+        await loadAuditLog();
+        await loadSuspensions();
+      } catch (e) {
+        console.error("Init data load failed:", e);
+      }
+    }
+
+    async function loadStats() {
+      try {
+        const res = await fetch('/api/dashboard/status');
+        const d = await res.json();
+        document.getElementById('valStudents').textContent = d.active_students;
+        document.getElementById('valRooms').textContent = d.total_rooms;
+        document.getElementById('valSuspensions').textContent = d.active_suspensions;
+        document.getElementById('valGrants').textContent = d.total_grants;
+        document.getElementById('valDenials').textContent = d.total_denials;
+      } catch (e) {}
+    }
+
+    async function loadSuspensions() {
+      try {
+        const res = await fetch('/api/suspensions');
+        const list = await res.json();
+        const container = document.getElementById('suspensionsList');
+        if (!list.length) {
+          container.innerHTML = '<div style="padding: 16px; text-align: center; color: var(--text-muted); font-size: 12px;">No active suspensions</div>';
+          return;
+        }
+        container.innerHTML = list.map(s => {
+          const student = studentsMap[s.student_id] || { display_name: s.student_id.substring(0, 8) };
+          let ackBtn = '';
+          if (s.requires_controller_ack && !s.controller_ack_at) {
+            ackBtn = `<div style="margin-top: 6px;"><button class="btn-danger" onclick="ackSuspension('${s.suspension_id}')">⚠️ Acknowledge Revocation</button></div>`;
+          } else if (s.controller_ack_at) {
+            ackBtn = `<div style="margin-top: 4px; font-size: 11px; color: var(--green);">✓ Acknowledged by ${s.controller_ack_by || 'Controller'}</div>`;
+          }
+          return `
+            <div class="suspension-item">
+              <div class="suspension-header">
+                <span>${student.display_name}</span>
+                <span style="font-size: 11px; text-transform: uppercase;">[Scope: ${s.scope}]</span>
+              </div>
+              <div style="color: var(--text-muted);">${s.reason}</div>
+              <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Authority: ${s.authority}</div>
+              ${ackBtn}
+            </div>
+          `;
+        }).join('');
+      } catch (e) {}
+    }
+
+    async function loadAuditLog() {
+      try {
+        const res = await fetch('/api/audit/log?limit=15');
+        const logs = await res.json();
+        const tbody = document.getElementById('auditTableBody');
+        if (!logs.length) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">No logs yet</td></tr>';
+          return;
+        }
+        tbody.innerHTML = logs.map(l => `
+          <tr>
+            <td class="mono">${new Date(l.created_at).toLocaleTimeString()}</td>
+            <td>${l.event_type}</td>
+            <td><span class="tag ${l.decision || ''}">${l.decision || 'N/A'}</span></td>
+            <td>${l.decision_reason || ''}</td>
+            <td class="mono" title="${l.evidence_hash || ''}">${(l.evidence_hash || '').substring(0, 12)}...</td>
+          </tr>
+        `).join('');
+      } catch (e) {}
+    }
+
+    function addFeedItem(event) {
+      const feed = document.getElementById('liveFeed');
+      if (feed.children.length === 1 && feed.children[0].innerText.includes('Awaiting')) {
+        feed.innerHTML = '';
+      }
+      const p = event.payload || {};
+      const decision = p.decision || event.event_type;
+      const studentName = (studentsMap[p.student_id] || {}).display_name || p.student_id || 'Student';
+      const roomCode = (roomsMap[p.room_id] || {}).code || p.room_id || 'Room';
+
+      const item = document.createElement('div');
+      item.className = `feed-item ${decision}`;
+      item.innerHTML = `
+        <div class="feed-main">
+          <div class="feed-title">
+            <span class="tag ${decision}">${decision}</span>
+            <span>${studentName} ➔ ${roomCode}</span>
+          </div>
+          <div class="feed-desc">${p.reason || p.decision_reason || event.event_type}</div>
+        </div>
+        <div class="feed-time">${new Date().toLocaleTimeString()}</div>
+      `;
+      feed.insertBefore(item, feed.firstChild);
+      if (feed.children.length > 25) {
+        feed.removeChild(feed.lastChild);
+      }
+    }
+
+    function connectWebSocket() {
+      const loc = window.location;
+      const wsUrl = (loc.protocol === 'https:' ? 'wss://' : 'ws://') + loc.host + '/ws/events';
+      ws = new WebSocket(wsUrl);
+
+      ws.onopen = () => {
+        document.getElementById('wsDot').className = 'dot connected';
+        document.getElementById('wsText').textContent = 'Live (WebSocket)';
+      };
+
+      ws.onmessage = (e) => {
+        try {
+          const data = JSON.parse(e.data);
+          if (data.event_type !== 'connected' && data.event_type !== 'pong') {
+            addFeedItem(data);
+            loadStats();
+            loadAuditLog();
+          }
+        } catch (err) {}
+      };
+
+      ws.onclose = () => {
+        document.getElementById('wsDot').className = 'dot';
+        document.getElementById('wsText').textContent = 'Disconnected';
+        setTimeout(connectWebSocket, 3000);
+      };
+    }
+
+    async function triggerAccessSim() {
+      const studentId = document.getElementById('simStudentSelect').value;
+      const roomId = document.getElementById('simRoomSelect').value;
+
+      try {
+        const res = await fetch('/api/access/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            student_id: studentId,
+            room_id: roomId,
+            fido2_sign_count: Math.floor(Date.now() / 1000),
+            fido2_flags: 0x05,
+            reader_id: 'dashboard-sim-reader'
+          })
+        });
+        const d = await res.json();
+        loadStats();
+        loadAuditLog();
+      } catch (e) {
+        alert('Access evaluation error: ' + e);
+      }
+    }
+
+    async function issuePass() {
+      const approverId = document.getElementById('passApproverSelect').value;
+      const studentId = document.getElementById('passStudentSelect').value;
+      const roomId = document.getElementById('passRoomSelect').value;
+      const expiry = new Date(Date.now() + 4 * 3600 * 1000).toISOString();
+
+      try {
+        const res = await fetch('/api/pass/issue', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            approver_id: approverId,
+            student_id: studentId,
+            room_id: roomId,
+            expires_at: expiry,
+            pass_signature: '30450220' + 'ab'.repeat(30) + '0220' + 'cd'.repeat(30),
+            pass_payload: '01' + 'ef'.repeat(47)
+          })
+        });
+        const d = await res.json();
+        alert('Pass successfully issued! Valid until: ' + d.expires_at);
+        loadStats();
+        loadAuditLog();
+      } catch (e) {
+        alert('Failed to issue pass: ' + e);
+      }
+    }
+
+    async function ackSuspension(id) {
+      const name = prompt('Enter your name for controller audit log:', 'Campus Security Controller');
+      if (!name) return;
+
+      try {
+        await fetch(`/api/suspension/${id}/acknowledge`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ acknowledged_by: name })
+        });
+        loadSuspensions();
+      } catch (e) {
+        alert('Ack error: ' + e);
+      }
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>

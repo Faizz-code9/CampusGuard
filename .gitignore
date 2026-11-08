@@ -1,0 +1,71 @@
+# Byte-compiled / optimized / Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Environment variables & secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+!example.pem
+!example.key
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.cache/
+
+# Type Checking & Linters
+.mypy_cache/
+.ruff_cache/
+
+# Databases & local data volumes
+pgdata/
+*.sqlite3
+*.db
+
+# Logs & Runtime
+*.log
+logs/
+*.pid
+
+# Docker local overrides
+docker-compose.override.yml
+
+# IDE & Editor settings
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+
+# Operating System files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Packaging & Distribution
+build/
+dist/
+*.egg-info/
+.eggs/
+

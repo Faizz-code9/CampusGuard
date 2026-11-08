@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: campusguard-db
+    environment:
+      POSTGRES_DB: campusguard
+      POSTGRES_USER: campusguard
+      POSTGRES_PASSWORD: bharatkey2026
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U campusguard"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: campusguard-gateway
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: "postgresql+asyncpg://campusguard:bharatkey2026@db:5432/campusguard"
+      DATABASE_URL_SYNC: "postgresql://campusguard:bharatkey2026@db:5432/campusguard"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./gateway:/app/gateway
+      - ./authorities:/app/authorities
+      - ./dashboard:/app/dashboard
+
+volumes:
+  pgdata:
