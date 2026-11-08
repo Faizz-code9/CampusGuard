@@ -11,7 +11,7 @@
 [![FIDO2](https://img.shields.io/badge/Security-FIDO2%20%2F%20WebAuthn-brightgreen.svg?style=for-the-badge)](https://fidoalliance.org)
 [![Hackathon](https://img.shields.io/badge/eMudhra%20Hackathon-2026-orange.svg?style=for-the-badge)](https://www.emudhra.com)
 
-**Team: StrawHat Pirates** • *eMudhra Hackathon 2026*
+**Team: StrawHat Pirates** • _eMudhra Hackathon 2026_
 
 </div>
 
@@ -19,7 +19,7 @@
 
 ## 📌 Executive Summary
 
-> **BharatKey CampusGuard is a policy-driven smart campus access gateway leveraging FIDO2 hardware tokens, real-time cryptographic verification, hash-chained audit trails, and automated suspension enforcement for secure physical access control.**
+> **BharatKey CampusGuard is a policy-driven campus access gateway leveraging FIDO2 hardware tokens. It features ECDSA cryptographic assertion checks, a dynamic Policy Decision Point where disciplinary suspensions override active bookings, a tamper-evident SHA-256 hash-chained audit log, and real-time WebSocket event streaming for campus security.**
 
 ---
 
@@ -125,17 +125,20 @@ campusguard/
 ## 🚀 Quick Start
 
 ### 1. Prerequisites
+
 - [Docker & Docker Compose](https://www.docker.com/) **OR**
 - [Python 3.11+](https://www.python.org/) & [PostgreSQL 16](https://www.postgresql.org/)
 
 ### 2. Run with Docker (Recommended)
 
 1. **Spin up Gateway & Database:**
+
    ```bash
    docker-compose up --build -d
    ```
 
 2. **Seed Initial Demo Data:**
+
    ```bash
    docker-compose exec gateway python seed_data.py
    ```
@@ -199,37 +202,37 @@ pytest -v
 ```
 
 ### Verified Test Scenarios:
-| Test Case | Description | Expected Decision |
-| :--- | :--- | :---: |
-| `test_normal_access_grant` | Active student with course enrolment | `GRANT` |
-| `test_booking_access_grant` | Active student with reserved slot | `GRANT` |
-| `test_suspension_overrides_enrollment` | Active disciplinary ban on student | `DENY` |
-| `test_expired_pass` | Single-use or temporary pass past validity | `DENY` |
-| `test_replay` | Detection of replayed cryptographic assertions | `DENY` |
-| `test_audit_completeness` | Hash integrity across audit log ledger | `VERIFIED` |
+
+| Test Case                              | Description                                    | Expected Decision |
+| :------------------------------------- | :--------------------------------------------- | :---------------: |
+| `test_normal_access_grant`             | Active student with course enrolment           |      `GRANT`      |
+| `test_booking_access_grant`            | Active student with reserved slot              |      `GRANT`      |
+| `test_suspension_overrides_enrollment` | Active disciplinary ban on student             |      `DENY`       |
+| `test_expired_pass`                    | Single-use or temporary pass past validity     |      `DENY`       |
+| `test_replay`                          | Detection of replayed cryptographic assertions |      `DENY`       |
+| `test_audit_completeness`              | Hash integrity across audit log ledger         |    `VERIFIED`     |
 
 ---
 
 ## 📡 API Overview
 
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `POST` | `/api/access/verify` | Verify door reader assertion and evaluate access policy |
-| `GET` | `/api/audit/logs` | Fetch paginated tamper-evident access log history |
-| `GET` | `/api/metrics/summary` | Retrieve access statistics and health metrics |
-| `POST` | `/api/passes/issue` | Issue cryptographically signed temporary access passes |
-| `POST` | `/api/sync/authorities` | Trigger upstream authority catalog synchronization |
-| `WS` | `/ws/events` | Real-time WebSocket stream for monitoring dashboards |
+| Method | Endpoint                | Description                                             |
+| :----- | :---------------------- | :------------------------------------------------------ |
+| `POST` | `/api/access/verify`    | Verify door reader assertion and evaluate access policy |
+| `GET`  | `/api/audit/logs`       | Fetch paginated tamper-evident access log history       |
+| `GET`  | `/api/metrics/summary`  | Retrieve access statistics and health metrics           |
+| `POST` | `/api/passes/issue`     | Issue cryptographically signed temporary access passes  |
+| `POST` | `/api/sync/authorities` | Trigger upstream authority catalog synchronization      |
+| `WS`   | `/ws/events`            | Real-time WebSocket stream for monitoring dashboards    |
 
 ---
 
 ## 👥 Contributors
 
-**Team StrawHat Pirates** — *eMudhra Hackathon 2026*
+**Team StrawHat Pirates** — _HID Hackathon 2026_
 
 ---
 
 <div align="center">
 <sub>Engineered with precision for campus security and sovereign hardware trust.</sub>
 </div>
-
